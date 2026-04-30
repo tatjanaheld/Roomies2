@@ -1,10 +1,14 @@
 import { currentUser } from "@/data/profiles";
 import { useApp } from "@/store/useApp";
-import { Briefcase, MapPin, GraduationCap, Settings, RotateCcw } from "lucide-react";
+import { Briefcase, MapPin, GraduationCap, Settings, RotateCcw, Home, Search, Repeat } from "lucide-react";
 
 export const ProfileScreen = () => {
   const matches = useApp((s) => s.matches);
   const reset = useApp((s) => s.resetDeck);
+  const role = useApp((s) => s.role);
+  const resetRole = useApp((s) => s.resetRole);
+
+  const isSeeker = role === "seeker";
 
   return (
     <div className="flex flex-col h-full overflow-y-auto scroll-clean">
@@ -22,6 +26,12 @@ export const ProfileScreen = () => {
         <h1 className="mt-4 text-2xl font-extrabold">{currentUser.name}</h1>
         <p className="text-sm text-muted-foreground">Dein AzubiConnect-Profil</p>
 
+        {/* Role badge */}
+        <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary text-foreground text-xs font-bold">
+          {isSeeker ? <Search className="w-3.5 h-3.5" /> : <Home className="w-3.5 h-3.5" />}
+          {isSeeker ? "Ich suche eine WG" : "Ich biete eine WG an"}
+        </div>
+
         <div className="mt-5 space-y-2 text-sm">
           <Row icon={<Briefcase className="w-4 h-4" />} label={currentUser.profession} />
           <Row icon={<GraduationCap className="w-4 h-4" />} label={currentUser.year} />
@@ -36,11 +46,11 @@ export const ProfileScreen = () => {
         <div className="mt-6 p-4 rounded-2xl bg-card shadow-soft border border-border">
           <h3 className="font-bold">Über mich</h3>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Anwendungsentwickler:in im 2. Lehrjahr. Suche WG in Berlin & Lernpartner für die Zwischenprüfung.
+            Anwendungsentwickler:in im 2. Lehrjahr. {isSeeker ? "Suche WG in Berlin" : "Vermiete ein Zimmer in meiner WG"} & Lernpartner für die Zwischenprüfung.
             Liebe Specialty Coffee, Indie-Games und lange Spaziergänge.
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {["WG-Suche", "Lernpartner", "Coffee", "Indie-Games"].map((t) => (
+            {(isSeeker ? ["WG-Suche", "Lernpartner", "Coffee", "Indie-Games"] : ["WG-Anbieter", "Ruhig", "Sauber", "Kaffeeliebhaber"]).map((t) => (
               <span key={t} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-secondary text-secondary-foreground">
                 {t}
               </span>
@@ -53,6 +63,13 @@ export const ProfileScreen = () => {
           className="mt-6 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-secondary text-foreground font-semibold active:scale-95 transition"
         >
           <RotateCcw className="w-4 h-4" /> Deck zurücksetzen
+        </button>
+
+        <button
+          onClick={resetRole}
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-card border border-border text-foreground font-semibold active:scale-95 transition"
+        >
+          <Repeat className="w-4 h-4" /> Rolle wechseln
         </button>
       </div>
     </div>
