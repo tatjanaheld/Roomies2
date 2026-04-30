@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useApp } from "@/store/useApp";
-import { ArrowLeft, Send, MessageCircle, Heart } from "lucide-react";
+import { useApp, Match } from "@/store/useApp";
+import { ArrowLeft, Send, Heart } from "lucide-react";
 
 const formatTime = (ts: number) => {
   const d = new Date(ts);
@@ -11,13 +11,19 @@ const formatTime = (ts: number) => {
     : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
 };
 
+const matchTitle = (m: Match) => (m.kind === "wg" ? m.wg!.title : m.profile!.name);
+const matchSubtitle = (m: Match) =>
+  m.kind === "wg"
+    ? `${m.wg!.district}, ${m.wg!.city}`
+    : `${m.profile!.profession} · ${m.profile!.city}`;
+const matchImage = (m: Match) => (m.kind === "wg" ? m.wg!.images[0] : m.profile!.image);
+
 export const MatchesScreen = () => {
   const matches = useApp((s) => s.matches);
   const activeId = useApp((s) => s.activeMatchId);
   const openChat = useApp((s) => s.openChat);
 
-  const active = matches.find((m) => m.profile.id === activeId);
-
+  const active = matches.find((m) => m.id === activeId);
   if (active) return <ChatView />;
 
   return (
@@ -40,45 +46,35 @@ export const MatchesScreen = () => {
         </div>
       ) : (
         <>
-          {/* New matches strip */}
           <section className="px-5 pb-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-primary mb-2">
-              Neue Matches
-            </h2>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Neue Matches</h2>
             <div className="flex gap-3 overflow-x-auto scroll-clean pb-2">
               {matches.map((m) => (
-                <button
-                  key={m.profile.id}
-                  onClick={() => openChat(m.profile.id)}
-                  className="flex-shrink-0 w-20 text-center"
-                >
+                <button key={m.id} onClick={() => openChat(m.id)} className="flex-shrink-0 w-20 text-center">
                   <div className="w-20 h-28 rounded-2xl overflow-hidden ring-2 ring-primary shadow-soft">
-                    <img src={m.profile.image} alt={m.profile.name} className="w-full h-full object-cover" />
+                    <img src={matchImage(m)} alt={matchTitle(m)} className="w-full h-full object-cover" />
                   </div>
-                  <div className="mt-1.5 text-xs font-semibold truncate">{m.profile.name}</div>
+                  <div className="mt-1.5 text-xs font-semibold truncate">{matchTitle(m)}</div>
                 </button>
               ))}
             </div>
           </section>
 
-          {/* Chat list */}
           <section className="flex-1 overflow-y-auto px-2 pt-3 pb-4 scroll-clean">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-3 mb-1">
-              Nachrichten
-            </h2>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-3 mb-1">Nachrichten</h2>
             <ul>
               {matches.map((m) => {
                 const last = m.messages[m.messages.length - 1];
                 return (
-                  <li key={m.profile.id}>
+                  <li key={m.id}>
                     <button
-                      onClick={() => openChat(m.profile.id)}
+                      onClick={() => openChat(m.id)}
                       className="w-full flex items-center gap-3 px-3 py-3 rounded-2xl active:bg-secondary transition"
                     >
-                      <img src={m.profile.image} alt={m.profile.name} className="w-14 h-14 rounded-full object-cover" />
+                      <img src={matchImage(m)} alt={matchTitle(m)} className="w-14 h-14 rounded-full object-cover" />
                       <div className="flex-1 text-left min-w-0">
                         <div className="flex items-baseline justify-between">
-                          <span className="font-bold truncate">{m.profile.name}</span>
+                          <span className="font-bold truncate">{matchTitle(m)}</span>
                           <span className="text-xs text-muted-foreground ml-2 shrink-0">{formatTime(last?.ts ?? m.matchedAt)}</span>
                         </div>
                         <p className="text-sm text-muted-foreground truncate">
@@ -102,7 +98,7 @@ const ChatView = () => {
   const matches = useApp((s) => s.matches);
   const openChat = useApp((s) => s.openChat);
   const sendMessage = useApp((s) => s.sendMessage);
-  const match = matches.find((m) => m.profile.id === activeId)!;
+  const match = matches.find((m) => m.id === activeId)!;
   const [text, setText] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -112,7 +108,7 @@ const ChatView = () => {
 
   const send = () => {
     if (!text.trim()) return;
-    sendMessage(match.profile.id, text);
+    sendMessage(match.id, text);
     setText("");
   };
 
@@ -122,17 +118,15 @@ const ChatView = () => {
         <button onClick={() => openChat(null)} aria-label="Zurück" className="p-2 -ml-2 rounded-full active:bg-secondary">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <img src={match.profile.image} alt={match.profile.name} className="w-10 h-10 rounded-full object-cover" />
+        <img src={matchImage(match)} alt={matchTitle(match)} className="w-10 h-10 rounded-full object-cover" />
         <div className="flex-1 min-w-0">
-          <div className="font-bold leading-tight truncate">{match.profile.name}</div>
-          <div className="text-xs text-muted-foreground truncate">{match.profile.profession} · {match.profile.city}</div>
+          <div className="font-bold leading-tight truncate">{matchTitle(match)}</div>
+          <div className="text-xs text-muted-foreground truncate">{matchSubtitle(match)}</div>
         </div>
       </header>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-2 scroll-clean bg-background">
-        <div className="text-center text-xs text-muted-foreground py-2">
-          Ihr habt euch gematcht — sag Hallo!
-        </div>
+        <div className="text-center text-xs text-muted-foreground py-2">Ihr habt euch gematcht — sag Hallo!</div>
         {match.messages.map((m) => (
           <div key={m.id} className={`flex ${m.fromMe ? "justify-end" : "justify-start"}`}>
             <div
