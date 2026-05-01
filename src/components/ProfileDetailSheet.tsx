@@ -8,7 +8,7 @@ export const ProfileDetailSheet = () => {
   if (!profile) return null;
 
   return (
-    <div className="absolute inset-0 z-50 bg-background animate-fade-in flex flex-col">
+    <div className="absolute inset-0 z-[200] bg-background animate-fade-in flex flex-col">
       {/* Hero */}
       <div className="relative h-80 shrink-0">
         <img src={profile.image} alt={profile.name} className="w-full h-full object-cover" />
