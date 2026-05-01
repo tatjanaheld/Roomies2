@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Profile } from "@/data/profiles";
-import { MapPin, Briefcase } from "lucide-react";
+import { MapPin, Briefcase, Info } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 
 type Props = {
@@ -12,6 +12,7 @@ type Props = {
   /** External trigger (button click) */
   triggerSwipe?: "like" | "nope" | null;
   onTriggerHandled?: () => void;
+  onOpenDetail?: (p: Profile) => void;
 };
 
 // Tuned for mobile feel — closer to native Tinder behavior.
@@ -26,7 +27,7 @@ const MAX_FLY_DURATION = 380;          // ms
  * SwipeCard — handles drag (mouse + touch), rotation, and fly-out.
  * Mobile-first feel: lower thresholds, velocity-aware fly-out, haptic feedback.
  */
-export const SwipeCard = ({ profile, depth, isTop, onSwipe, triggerSwipe, onTriggerHandled }: Props) => {
+export const SwipeCard = ({ profile, depth, isTop, onSwipe, triggerSwipe, onTriggerHandled, onOpenDetail }: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [flyOut, setFlyOut] = useState<null | "like" | "nope">(null);
@@ -166,6 +167,18 @@ export const SwipeCard = ({ profile, depth, isTop, onSwipe, triggerSwipe, onTrig
         style={{ background: "var(--gradient-card-fade)" }}
       />
 
+      {/* Info button */}
+      {isTop && onOpenDetail && (
+        <button
+          onClick={(e) => { e.stopPropagation(); haptic("soft"); onOpenDetail(profile); }}
+          onPointerDown={(e) => e.stopPropagation()}
+          aria-label="Profil-Details anzeigen"
+          className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-foreground shadow-soft active:scale-90 transition"
+        >
+          <Info className="w-5 h-5" />
+        </button>
+      )}
+
       {/* LIKE / NOPE stamps */}
       <div
         className="absolute top-8 left-6 px-4 py-2 border-4 border-like text-like font-extrabold text-3xl rounded-xl rotate-[-18deg] tracking-wider"
@@ -201,6 +214,15 @@ export const SwipeCard = ({ profile, depth, isTop, onSwipe, triggerSwipe, onTrig
             </span>
           ))}
         </div>
+        {isTop && onOpenDetail && (
+          <button
+            onClick={(e) => { e.stopPropagation(); haptic("soft"); onOpenDetail(profile); }}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="mt-3 text-xs font-bold uppercase tracking-wider text-white/90 underline underline-offset-2"
+          >
+            Profil ansehen
+          </button>
+        )}
       </div>
     </div>
   );

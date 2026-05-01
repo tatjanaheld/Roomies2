@@ -11,6 +11,7 @@ export const SwipeScreen = () => {
   const swipe = useApp((s) => s.swipe);
   const reset = useApp((s) => s.resetDeck);
   const openWgDetail = useApp((s) => s.openWgDetail);
+  const openProfileDetail = useApp((s) => s.openProfileDetail);
   const [trigger, setTrigger] = useState<"like" | "nope" | null>(null);
 
   const isSeeker = role === "seeker";
@@ -75,6 +76,7 @@ export const SwipeScreen = () => {
                     onSwipe={(dir) => swipe(dir)}
                     triggerSwipe={idx === 0 ? trigger : null}
                     onTriggerHandled={() => setTrigger(null)}
+                    onOpenDetail={openProfileDetail}
                   />
                 )
               )
