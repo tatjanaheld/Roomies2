@@ -176,6 +176,7 @@ export default function Auth() {
             {mode === "login" ? "Registrieren" : "Einloggen"}
           </button>
         </p>
+        </div>
       </div>
     </div>
   );
