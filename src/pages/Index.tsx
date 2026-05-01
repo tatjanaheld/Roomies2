@@ -23,10 +23,10 @@ const Index = () => {
               {screen === "swipe" && <SwipeScreen />}
               {screen === "matches" && <MatchesScreen />}
               {screen === "profile" && <ProfileScreen />}
-              <WGDetailSheet />
-              <ProfileDetailSheet />
             </main>
             <BottomNav />
+            <WGDetailSheet />
+            <ProfileDetailSheet />
             <MatchOverlay />
           </>
         )}
