@@ -13,7 +13,7 @@ export const MatchOverlay = () => {
   if (!pending) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-match-gradient animate-fade-in flex flex-col items-center justify-center px-8 text-white">
+    <div className="absolute inset-0 z-[300] bg-match-gradient animate-fade-in flex flex-col items-center justify-center px-6 text-white overflow-y-auto">
       {/* Title */}
       <div className="animate-match-pop text-center">
         <h1 className="text-6xl font-extrabold tracking-tight drop-shadow-lg">
