@@ -22,11 +22,11 @@ export const SwipeScreen = () => {
     <div className="flex flex-col h-full">
       <header className="px-5 pt-4 pb-2 flex items-center justify-between">
         <div className="w-9 h-9 rounded-full bg-brand-gradient flex items-center justify-center text-white font-extrabold shadow-btn-brand">
-          A
+          R
         </div>
         <div className="text-center">
           <h1 className="text-xl font-extrabold tracking-tight leading-none">
-            Azubi<span className="text-primary">Connect</span>
+            Room<span className="text-primary">ies</span>
           </h1>
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mt-0.5">
             {isSeeker ? "WGs entdecken" : "Bewerber:innen"}

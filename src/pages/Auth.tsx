@@ -98,7 +98,7 @@ export default function Auth() {
             <Heart className="w-7 h-7 text-white" fill="currentColor" />
           </div>
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight">
-            Azubi<span className="text-primary">Connect</span>
+            Room<span className="text-primary">ies</span>
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
             {mode === "login" ? "Willkommen zurück" : "Konto erstellen"}

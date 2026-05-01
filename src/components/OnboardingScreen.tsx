@@ -9,10 +9,10 @@ export const OnboardingScreen = () => {
       {/* Hero */}
       <div className="relative h-[42%] bg-brand-gradient flex flex-col items-center justify-center text-white px-6 text-center">
         <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl font-extrabold mb-4 shadow-2xl">
-          A
+          R
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight">
-          Willkommen bei AzubiConnect
+          Willkommen bei Roomies
         </h1>
         <p className="mt-2 text-sm opacity-95 max-w-xs">
           Finde deine WG oder den passenden Mitbewohner — gemacht für Azubis in Deutschland.
