@@ -8,7 +8,7 @@ export const WGDetailSheet = () => {
   if (!wg) return null;
 
   return (
-    <div className="absolute inset-0 z-50 bg-background animate-fade-in flex flex-col">
+    <div className="absolute inset-0 z-[200] bg-background animate-fade-in flex flex-col">
       {/* Hero */}
       <div className="relative h-72 shrink-0">
         <img src={wg.images[0]} alt={wg.title} className="w-full h-full object-cover" />
