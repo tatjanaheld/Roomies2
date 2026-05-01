@@ -1,12 +1,14 @@
 import { currentUser } from "@/data/profiles";
 import { useApp } from "@/store/useApp";
-import { Briefcase, MapPin, GraduationCap, Settings, RotateCcw, Home, Search, Repeat } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { Briefcase, MapPin, GraduationCap, Settings, RotateCcw, Home, Search, Repeat, LogOut } from "lucide-react";
 
 export const ProfileScreen = () => {
   const matches = useApp((s) => s.matches);
   const reset = useApp((s) => s.resetDeck);
   const role = useApp((s) => s.role);
   const resetRole = useApp((s) => s.resetRole);
+  const { user, signOut } = useAuth();
 
   const isSeeker = role === "seeker";
 
@@ -23,8 +25,10 @@ export const ProfileScreen = () => {
           <span className="text-4xl font-extrabold bg-brand-gradient bg-clip-text text-transparent">Du</span>
         </div>
 
-        <h1 className="mt-4 text-2xl font-extrabold">{currentUser.name}</h1>
-        <p className="text-sm text-muted-foreground">Dein AzubiConnect-Profil</p>
+        <h1 className="mt-4 text-2xl font-extrabold">
+          {user?.user_metadata?.name || user?.email?.split("@")[0] || currentUser.name}
+        </h1>
+        <p className="text-sm text-muted-foreground">{user?.email ?? "Dein AzubiConnect-Profil"}</p>
 
         {/* Role badge */}
         <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary text-foreground text-xs font-bold">
@@ -70,6 +74,13 @@ export const ProfileScreen = () => {
           className="mt-3 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-card border border-border text-foreground font-semibold active:scale-95 transition"
         >
           <Repeat className="w-4 h-4" /> Rolle wechseln
+        </button>
+
+        <button
+          onClick={signOut}
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-card border border-border text-nope font-semibold active:scale-95 transition"
+        >
+          <LogOut className="w-4 h-4" /> Abmelden
         </button>
       </div>
     </div>
