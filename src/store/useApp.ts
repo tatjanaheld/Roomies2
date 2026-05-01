@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { Profile, profiles as seedProfiles } from "@/data/profiles";
 import { WG, wgs as seedWgs } from "@/data/wgs";
 
+
+
 export type Role = "seeker" | "landlord";
 
 export type Message = {
@@ -32,6 +34,7 @@ type State = {
   screen: Screen;
   pendingMatch: { name: string; image: string } | null;
   detailWg: WG | null;
+  detailProfile: Profile | null;
 
   setRole: (r: Role) => void;
   resetRole: () => void;
@@ -43,6 +46,7 @@ type State = {
   dismissMatch: () => void;
   startChatFromMatch: () => void;
   openWgDetail: (wg: WG | null) => void;
+  openProfileDetail: (p: Profile | null) => void;
 };
 
 const ROLE_KEY = "azubiconnect.role";
@@ -69,6 +73,7 @@ export const useApp = create<State>((set, get) => ({
   screen: "swipe",
   pendingMatch: null,
   detailWg: null,
+  detailProfile: null,
 
   setRole: (r) => {
     if (typeof window !== "undefined") window.localStorage.setItem(ROLE_KEY, r);
@@ -152,4 +157,5 @@ export const useApp = create<State>((set, get) => ({
     set({ pendingMatch: null, screen: "matches", activeMatchId: newest?.id ?? null });
   },
   openWgDetail: (wg) => set({ detailWg: wg }),
+  openProfileDetail: (p) => set({ detailProfile: p }),
 }));
