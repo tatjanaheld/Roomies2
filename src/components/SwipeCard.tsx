@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Profile } from "@/data/profiles";
-import { Heart, X, MapPin, Briefcase } from "lucide-react";
+import { MapPin, Briefcase } from "lucide-react";
+import { haptic } from "@/lib/haptics";
 
 type Props = {
   profile: Profile;
@@ -13,25 +14,34 @@ type Props = {
   onTriggerHandled?: () => void;
 };
 
-const SWIPE_THRESHOLD_X = 110;   // px
-const VELOCITY_THRESHOLD = 0.5;  // px/ms
-const FLY_DISTANCE = 800;
+// Tuned for mobile feel — closer to native Tinder behavior.
+const SWIPE_THRESHOLD_X = 90;          // px — easier to commit on small screens
+const VELOCITY_THRESHOLD = 0.45;       // px/ms — flick-to-swipe
+const VELOCITY_MIN_DISTANCE = 28;      // px — minimum drag for a flick to count
+const FLY_DISTANCE = 900;
+const MIN_FLY_DURATION = 220;          // ms
+const MAX_FLY_DURATION = 380;          // ms
 
 /**
  * SwipeCard — handles drag (mouse + touch), rotation, and fly-out.
- * Translates pointer movement into a tilt; releases either snap back or fly off.
+ * Mobile-first feel: lower thresholds, velocity-aware fly-out, haptic feedback.
  */
 export const SwipeCard = ({ profile, depth, isTop, onSwipe, triggerSwipe, onTriggerHandled }: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [flyOut, setFlyOut] = useState<null | "like" | "nope">(null);
+  const [flyDuration, setFlyDuration] = useState(320);
   const dragging = useRef(false);
   const start = useRef({ x: 0, y: 0, t: 0 });
+  const lastMove = useRef({ x: 0, y: 0, t: 0 });
+  const thresholdHaptic = useRef<null | "like" | "nope">(null);
 
   // Programmatic swipe (from buttons)
   useEffect(() => {
     if (!isTop || !triggerSwipe) return;
+    setFlyDuration(300);
     setFlyOut(triggerSwipe);
+    haptic(triggerSwipe === "like" ? "success" : "warn");
     const dir = triggerSwipe;
     const id = window.setTimeout(() => {
       onSwipe(dir);
@@ -43,48 +53,78 @@ export const SwipeCard = ({ profile, depth, isTop, onSwipe, triggerSwipe, onTrig
   const onPointerDown = (e: React.PointerEvent) => {
     if (!isTop || flyOut) return;
     dragging.current = true;
-    start.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    const now = performance.now();
+    start.current = { x: e.clientX, y: e.clientY, t: now };
+    lastMove.current = { x: e.clientX, y: e.clientY, t: now };
+    thresholdHaptic.current = null;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (!dragging.current) return;
-    setDrag({ x: e.clientX - start.current.x, y: e.clientY - start.current.y });
+    const dx = e.clientX - start.current.x;
+    const dy = e.clientY - start.current.y;
+    lastMove.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    setDrag({ x: dx, y: dy });
+
+    // Haptic tick when threshold is crossed (only once per side per gesture)
+    const crossed: "like" | "nope" | null =
+      dx > SWIPE_THRESHOLD_X ? "like" : dx < -SWIPE_THRESHOLD_X ? "nope" : null;
+    if (crossed && thresholdHaptic.current !== crossed) {
+      thresholdHaptic.current = crossed;
+      haptic("tick");
+    } else if (!crossed && thresholdHaptic.current) {
+      thresholdHaptic.current = null;
+    }
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
     if (!dragging.current) return;
     dragging.current = false;
     const dx = e.clientX - start.current.x;
-    const dt = performance.now() - start.current.t || 1;
-    const vx = dx / dt;
+    // Use last-move velocity (more accurate for flicks than total delta)
+    const recentDt = Math.max(performance.now() - lastMove.current.t, 1);
+    const totalDt = Math.max(performance.now() - start.current.t, 1);
+    const vx = recentDt < 80 ? (e.clientX - lastMove.current.x) / recentDt : dx / totalDt;
 
     const passDistance = Math.abs(dx) > SWIPE_THRESHOLD_X;
-    const passVelocity = Math.abs(vx) > VELOCITY_THRESHOLD && Math.abs(dx) > 40;
+    const passVelocity = Math.abs(vx) > VELOCITY_THRESHOLD && Math.abs(dx) > VELOCITY_MIN_DISTANCE;
 
     if (passDistance || passVelocity) {
-      const dir = dx > 0 ? "like" : "nope";
+      const dir: "like" | "nope" = dx > 0 ? "like" : "nope";
+      // Faster fly-out for stronger flicks
+      const speed = Math.min(Math.max(Math.abs(vx), 0.4), 2.5);
+      const duration = Math.round(
+        MAX_FLY_DURATION - ((speed - 0.4) / (2.5 - 0.4)) * (MAX_FLY_DURATION - MIN_FLY_DURATION)
+      );
+      setFlyDuration(duration);
       setFlyOut(dir);
-      window.setTimeout(() => onSwipe(dir), 280);
+      haptic(dir === "like" ? "success" : "warn");
+      window.setTimeout(() => onSwipe(dir), duration);
     } else {
       // snap back
+      if (Math.abs(dx) > 30) haptic("soft");
       setDrag({ x: 0, y: 0 });
     }
   };
 
   // Compute transform
-  const rotation = (drag.x / 20).toFixed(2);
+  const rotation = (drag.x / 18).toFixed(2);
   const likeOpacity = Math.min(Math.max(drag.x / SWIPE_THRESHOLD_X, 0), 1);
   const nopeOpacity = Math.min(Math.max(-drag.x / SWIPE_THRESHOLD_X, 0), 1);
 
-  let transform = `translate(${drag.x}px, ${drag.y}px) rotate(${rotation}deg)`;
-  let transition = dragging.current ? "none" : "transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s";
+  let transform = `translate3d(${drag.x}px, ${drag.y}px, 0) rotate(${rotation}deg)`;
+  // Snap-back uses spring-like easing; rest stays linear during drag
+  let transition = dragging.current
+    ? "none"
+    : "transform 0.4s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s";
   let opacity = 1;
 
   if (flyOut) {
     const fx = flyOut === "like" ? FLY_DISTANCE : -FLY_DISTANCE;
-    transform = `translate(${fx}px, ${drag.y}px) rotate(${flyOut === "like" ? 25 : -25}deg)`;
-    transition = "transform 0.4s ease-out, opacity 0.4s";
+    // Carry over current vertical drag; tilt scales with fly direction
+    transform = `translate3d(${fx}px, ${drag.y + (flyOut === "like" ? -40 : -40)}px, 0) rotate(${flyOut === "like" ? 28 : -28}deg)`;
+    transition = `transform ${flyDuration}ms cubic-bezier(0.32, 0.72, 0.35, 1), opacity ${flyDuration}ms ease-out`;
     opacity = 0;
   }
 
@@ -92,7 +132,7 @@ export const SwipeCard = ({ profile, depth, isTop, onSwipe, triggerSwipe, onTrig
   if (!isTop && !flyOut) {
     const scale = 1 - depth * 0.04;
     const ty = depth * 10;
-    transform = `translateY(${ty}px) scale(${scale})`;
+    transform = `translate3d(0, ${ty}px, 0) scale(${scale})`;
     transition = "transform 0.3s ease-out";
   }
 
@@ -109,6 +149,7 @@ export const SwipeCard = ({ profile, depth, isTop, onSwipe, triggerSwipe, onTrig
         transition,
         opacity,
         zIndex: 100 - depth,
+        willChange: isTop ? "transform, opacity" : undefined,
         cursor: isTop ? (dragging.current ? "grabbing" : "grab") : "default",
       }}
     >
