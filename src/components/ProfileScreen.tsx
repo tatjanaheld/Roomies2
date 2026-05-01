@@ -28,7 +28,7 @@ export const ProfileScreen = () => {
         <h1 className="mt-4 text-2xl font-extrabold">
           {user?.user_metadata?.name || user?.email?.split("@")[0] || currentUser.name}
         </h1>
-        <p className="text-sm text-muted-foreground">{user?.email ?? "Dein AzubiConnect-Profil"}</p>
+        <p className="text-sm text-muted-foreground">{user?.email ?? "Dein Roomies-Profil"}</p>
 
         {/* Role badge */}
         <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary text-foreground text-xs font-bold">
