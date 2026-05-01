@@ -6,6 +6,7 @@ import { ProfileScreen } from "@/components/ProfileScreen";
 import { BottomNav } from "@/components/BottomNav";
 import { MatchOverlay } from "@/components/MatchOverlay";
 import { WGDetailSheet } from "@/components/WGDetailSheet";
+import { ProfileDetailSheet } from "@/components/ProfileDetailSheet";
 
 const Index = () => {
   const screen = useApp((s) => s.screen);
@@ -23,6 +24,7 @@ const Index = () => {
               {screen === "matches" && <MatchesScreen />}
               {screen === "profile" && <ProfileScreen />}
               <WGDetailSheet />
+              <ProfileDetailSheet />
             </main>
             <BottomNav />
             <MatchOverlay />
