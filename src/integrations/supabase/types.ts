@@ -14,7 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          age: number | null
+          avatar_url: string | null
+          bio: string | null
+          city: string | null
+          created_at: string
+          id: string
+          interests: string[] | null
+          name: string | null
+          profession: string | null
+          role: Database["public"]["Enums"]["user_role"] | null
+          updated_at: string
+          year: string | null
+        }
+        Insert: {
+          age?: number | null
+          avatar_url?: string | null
+          bio?: string | null
+          city?: string | null
+          created_at?: string
+          id: string
+          interests?: string[] | null
+          name?: string | null
+          profession?: string | null
+          role?: Database["public"]["Enums"]["user_role"] | null
+          updated_at?: string
+          year?: string | null
+        }
+        Update: {
+          age?: number | null
+          avatar_url?: string | null
+          bio?: string | null
+          city?: string | null
+          created_at?: string
+          id?: string
+          interests?: string[] | null
+          name?: string | null
+          profession?: string | null
+          role?: Database["public"]["Enums"]["user_role"] | null
+          updated_at?: string
+          year?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +67,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      user_role: "seeker" | "landlord"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +194,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      user_role: ["seeker", "landlord"],
+    },
   },
 } as const
