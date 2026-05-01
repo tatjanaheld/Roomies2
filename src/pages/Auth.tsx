@@ -90,8 +90,9 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-secondary/60 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-background rounded-[2rem] shadow-card-soft border border-border p-6 md:p-8">
+    <div className="min-h-screen w-full bg-secondary/60 flex items-center justify-center md:p-6">
+      <div className="relative w-full h-[100dvh] md:h-[860px] md:max-h-[92vh] md:w-[420px] md:rounded-[2.5rem] md:shadow-card-soft md:border md:border-border bg-background overflow-hidden flex flex-col">
+        <div className="flex-1 overflow-y-auto scroll-clean px-6 pt-10 pb-8 flex flex-col justify-center">
         <div className="flex flex-col items-center text-center">
           <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center shadow-btn-brand">
             <Heart className="w-7 h-7 text-white" fill="currentColor" />
@@ -175,6 +176,7 @@ export default function Auth() {
             {mode === "login" ? "Registrieren" : "Einloggen"}
           </button>
         </p>
+        </div>
       </div>
     </div>
   );
