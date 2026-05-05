@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Azubi Connect</string>
+    <string name="title_activity_main">Azubi Connect</string>
+    <string name="package_name">de.azubiconnect.buddy</string>
+    <string name="custom_url_scheme">de.azubiconnect.buddy</string>
+</resources>
