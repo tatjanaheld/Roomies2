@@ -1,24 +1,37 @@
-/**
- * Lightweight haptic feedback helper.
- * Uses the Vibration API where available (Android Chrome, most Android browsers).
- * Silently no-ops on iOS Safari (no Web API support) and desktop.
- */
+import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
+
 type Pattern = "tick" | "soft" | "success" | "warn";
 
-const PATTERNS: Record<Pattern, number | number[]> = {
-  tick: 8,           // subtle: when threshold is crossed
-  soft: 12,          // soft tap: snap-back
-  success: [14, 40, 22], // like / match
-  warn: [10, 30, 10],    // nope
-};
-
-export const haptic = (pattern: Pattern) => {
-  if (typeof navigator === "undefined") return;
-  const vibrate = (navigator as Navigator & { vibrate?: (p: number | number[]) => boolean }).vibrate;
-  if (typeof vibrate !== "function") return;
+export const haptic = async (pattern: Pattern): Promise<void> => {
   try {
-    vibrate.call(navigator, PATTERNS[pattern]);
+    switch (pattern) {
+      case "tick":
+        await Haptics.impact({ style: ImpactStyle.Light });
+        break;
+      case "soft":
+        await Haptics.impact({ style: ImpactStyle.Medium });
+        break;
+      case "success":
+        await Haptics.notification({ type: NotificationType.Success });
+        break;
+      case "warn":
+        await Haptics.notification({ type: NotificationType.Warning });
+        break;
+    }
   } catch {
-    /* ignore */
+    // Fallback für Web: Web Vibration API
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      const patterns: Record<Pattern, number | number[]> = {
+        tick: 8,
+        soft: 12,
+        success: [14, 40, 22],
+        warn: [10, 30, 10],
+      };
+      try {
+        navigator.vibrate(patterns[pattern]);
+      } catch {
+        /* ignoriere */
+      }
+    }
   }
 };
